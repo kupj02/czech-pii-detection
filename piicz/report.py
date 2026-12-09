@@ -96,13 +96,76 @@ def compare(groups: dict[str, list[Path]], gold: dict[str, list[Doc]]) -> None:
           'interval, * where it excludes 0', ['Set', 'A', 'B', 'F1', 'Leak', 'Over-masking'], rows)
 
 
+NAMES = {  # the systems of the summary, with readable names
+    'regex': 'regex of the assistant', 'rules': 'regex + check digits', 'gliner': 'GLiNER',
+    'privacy-filter': 'OpenAI Privacy Filter', 'hosted-gpt-5-mini': 'gpt-5-mini (hosted, reference)',
+    'qwen3.5-2b-zeroshot': 'Qwen3.5-2B untuned', 'qwen3.5-2b-fewshot': 'Qwen3.5-2B, 5 examples',
+    'gemma-4-e4b-it-zeroshot': 'Gemma 4 E4B untuned', 'gemma-4-e4b-it-fewshot': 'Gemma 4 E4B, 5 examples',
+    'qwen3.5-0.8b-lora': 'Qwen3.5-0.8B + LoRA', 'qwen3.5-2b-lora': 'Qwen3.5-2B + LoRA', 'qwen3.5-4b-lora': 'Qwen3.5-4B + LoRA',
+    'gemma-4-e4b-it-lora': 'Gemma 4 E4B + LoRA', 'robeczech': 'RobeCzech', 'xlm-r-base': 'XLM-R base',
+    'xlm-r-large': 'XLM-R large', 'gemma-4-e4b-it-lora+checks': 'Gemma 4 E4B + LoRA + check digits',
+    'xlm-r-large+checks': 'XLM-R large + check digits',
+}  # fmt: skip
+
+
+def summary(groups: dict[str, list[Path]], gold: dict[str, list[Doc]]) -> None:
+    """Three small tables: the main comparison, the labelled data needed, and text unlike the training data."""
+    def f1(x: dict) -> str:
+        return f'{x["mean"]:.3f}' + (f' ± {x["sd"]:.3f}' if x['min'] != x['max'] else '')
+
+    def pct(x: dict) -> str:
+        return f'{100 * x["mean"]:.1f} %'
+
+    def cpu(name: str) -> str:
+        path = Path(next(iter(groups.values()))[0].parent, f'cpu-{name}', 'v3-test.cost.json')
+        return f'{json.loads(path.read_text())["seconds_per_document"]:.2f}' if path.exists() else '–'
+
+    rows = []
+    for name, label in NAMES.items():
+        s = scores(gold['test'], groups[name], 'v3-test.jsonl', False)
+        rows.append([label, f1(s['micro_f1']), pct(s['leak_rate']), pct(s['over_mask_rate']), cpu(name)])
+    table('Test set, 1,600 documents (mean ± SD over 3 seeds for trained systems)',
+          ['System', 'F1', 'Personal data leaked', 'Business IDs hidden', 'CPU s/doc'], rows)
+
+    rows = []
+    for size, suffix in (('200', '-n200'), ('1,000', '-n1000'), ('5,000', '-n5000'), ('11,845 (all)', '')):
+        rows.append([size, *(f1(scores(gold['test'], groups[f'{m}{suffix}'], 'v3-test.jsonl', False)['micro_f1'])
+                             for m in ('qwen3.5-2b-lora', 'xlm-r-large', 'robeczech'))])
+    table('Labelled training documents vs. F1 on the test set', ['Documents', 'Qwen3.5-2B + LoRA', 'XLM-R large',
+                                                                 'RobeCzech'], rows)
+
+    rows = []
+    for name, label in (*((k, NAMES[k]) for k in ('gliner', 'hosted-gpt-5-mini', 'qwen3.5-2b-lora', 'gemma-4-e4b-it-lora',
+                                                  'robeczech', 'xlm-r-large', 'gemma-4-e4b-it-lora+checks',
+                                                  'xlm-r-large+checks')),
+                        ('qwen3.5-2b-lora-cnec', 'Qwen3.5-2B + LoRA, trained with CNEC'),
+                        ('robeczech-cnec', 'RobeCzech, trained with CNEC'),
+                        ('xlm-r-large-cnec', 'XLM-R large, trained with CNEC')):
+        cells = []
+        for set_name in ('real invoices', 'OCR invoices', 'CNEC', 'WikiANN'):
+            _, file, partial = SETS[set_name]
+            s = scores(gold[set_name], groups[name], file, partial)
+            cells.append(f'{s["micro_f1"]["mean"]:.2f} / {pct(s["leak_rate"])}')
+        rows.append([label, *cells])
+    table('Text unlike the training data: F1 / personal data leaked (accounts on invoices, names in sentences)',
+          ['System', 'Real invoices (39)', 'OCR invoices (120)', 'CNEC sentences (899)', 'WikiANN (2,000)'], rows)
+    print('\nLeaked: mentions of personal data with any character left visible. Business IDs hidden: IČO, company DIČ, '
+          'variable symbol or invoice number masked by mistake. CPU: 8 cores of an AMD EPYC 9474F, one document at a '
+          'time. Full tables in runs/final-report.md.')
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description='Every table of the final run as Markdown, from the result files.')
     parser.add_argument('--runs', default='runs/final')
     parser.add_argument('--train', default='data/v3/train.jsonl')
+    parser.add_argument('--summary', action='store_true', help='only the three small tables')
     args = parser.parse_args()
     groups = systems(Path(args.runs))
     gold = {name: read(path) for name, (path, _, _) in SETS.items()}
+    if args.summary:
+        print('# results')
+        summary(groups, gold)
+        return
 
     # the test set, also split into its two parts and restricted to texts that share no value with training texts
     test = gold['test']
