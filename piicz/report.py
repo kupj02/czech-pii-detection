@@ -99,7 +99,9 @@ def compare(groups: dict[str, list[Path]], gold: dict[str, list[Doc]]) -> None:
 NAMES = {  # the systems of the summary, with readable names
     'regex': 'regex of the assistant', 'rules': 'regex + check digits', 'gliner': 'GLiNER',
     'privacy-filter': 'OpenAI Privacy Filter', 'hosted-gpt-5-mini': 'gpt-5-mini (hosted, reference)',
+    'qwen3.5-0.8b-zeroshot': 'Qwen3.5-0.8B untuned', 'qwen3.5-0.8b-fewshot': 'Qwen3.5-0.8B, 5 examples',
     'qwen3.5-2b-zeroshot': 'Qwen3.5-2B untuned', 'qwen3.5-2b-fewshot': 'Qwen3.5-2B, 5 examples',
+    'qwen3.5-4b-zeroshot': 'Qwen3.5-4B untuned', 'qwen3.5-4b-fewshot': 'Qwen3.5-4B, 5 examples',
     'gemma-4-e4b-it-zeroshot': 'Gemma 4 E4B untuned', 'gemma-4-e4b-it-fewshot': 'Gemma 4 E4B, 5 examples',
     'qwen3.5-0.8b-lora': 'Qwen3.5-0.8B + LoRA', 'qwen3.5-2b-lora': 'Qwen3.5-2B + LoRA', 'qwen3.5-4b-lora': 'Qwen3.5-4B + LoRA',
     'gemma-4-e4b-it-lora': 'Gemma 4 E4B + LoRA', 'robeczech': 'RobeCzech', 'xlm-r-base': 'XLM-R base',
@@ -135,7 +137,8 @@ def summary(groups: dict[str, list[Path]], gold: dict[str, list[Doc]]) -> None:
                                                                  'RobeCzech'], rows)
 
     rows = []
-    for name, label in (*((k, NAMES[k]) for k in ('gliner', 'hosted-gpt-5-mini', 'qwen3.5-2b-lora', 'gemma-4-e4b-it-lora',
+    for name, label in (*((k, NAMES[k]) for k in ('gliner', 'hosted-gpt-5-mini', 'qwen3.5-0.8b-lora', 'qwen3.5-2b-lora',
+                                                  'qwen3.5-4b-lora', 'gemma-4-e4b-it-lora',
                                                   'robeczech', 'xlm-r-large', 'gemma-4-e4b-it-lora+checks',
                                                   'xlm-r-large+checks')),
                         ('qwen3.5-2b-lora-cnec', 'Qwen3.5-2B + LoRA, trained with CNEC'),
