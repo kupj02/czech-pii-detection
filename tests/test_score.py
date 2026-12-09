@@ -75,5 +75,5 @@ def test_runs_are_averaged():
     perfect = {d.id: [PERSON, COMPANY_ID, PHONE] for d in docs}
     nothing = {d.id: [] for d in docs}
     r = evaluate_runs(docs, [perfect, nothing], resamples=20)
-    assert r['leak_rate'] == {'mean': 0.5, 'min': 0.0, 'max': 1.0, 'ci95': [0.5, 0.5]}
+    assert r['leak_rate'] == {'mean': 0.5, 'sd': 0.5 ** 0.5, 'min': 0.0, 'max': 1.0, 'ci95': [0.5, 0.5]}
     assert difference(docs, [perfect, nothing], [perfect], resamples=20)['micro_f1']['difference'] == -0.5

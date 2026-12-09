@@ -45,8 +45,11 @@ def scores(docs: list[Doc], directories: list[Path], file: str, partial: bool) -
 
 
 def cell(score: dict, digits: int = 3) -> str:
+    """Mean, and for several seeds also the standard deviation and the lowest and highest seed."""
     text = f'{score["mean"]:.{digits}f}'
-    return text if score["min"] == score["max"] else f'{text} ({score["min"]:.{digits}f}–{score["max"]:.{digits}f})'
+    if score['min'] == score['max']:
+        return text
+    return f'{text} ± {score["sd"]:.{digits}f} ({score["min"]:.{digits}f}–{score["max"]:.{digits}f})'
 
 
 def table(title: str, header: list[str], rows: list[list[str]]) -> None:
@@ -121,7 +124,7 @@ def main() -> None:
         rows.append([name, str(s['runs']), cell(s['micro_f1']), f'{low:.3f}–{high:.3f}', cell(s['leak_rate']),
                      cell(s['entity_leak_rate']), cell(s['over_mask_rate']), cell(s['collateral_rate'], 4),
                      f'{sum(unusable) / len(unusable):.0f}', *(f'{x["mean"]:.3f}' for x in split)])
-    table(f'Test set ({len(test)} documents; mean over seeds, lowest and highest seed in brackets)',
+    table(f'Test set ({len(test)} documents; mean ± standard deviation over seeds, lowest and highest seed in brackets)',
           ['System', 'Seeds', 'F1', '95 % CI of the mean', 'Leak, mentions', 'Leak, entities', 'Over-masking',
            'Other text hidden', 'Unusable items', *(f'F1 {name} ({len(docs)})' for name, docs in list(parts.items())[1:])],
           rows)

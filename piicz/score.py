@@ -131,14 +131,16 @@ def evaluate(
 
 
 def evaluate_runs(docs: list[Doc], runs: Runs, resamples: int = 1000, seed: int = 0, labels: set[str] | None = None) -> dict:
-    """Headline numbers of a system trained with several seeds: the mean over runs, the lowest and the highest run,
-    and a 95 % bootstrap interval over documents for the mean."""
+    """Headline numbers of a system trained with several seeds: the mean over runs, the sample standard deviation,
+    the lowest and the highest run, and a 95 % bootstrap interval over documents for the mean."""
     per_run = counted(docs, runs, labels)
     rows = [headline(counts.sum(axis=0)) for counts in per_run]
     samples = resampled(per_run, resamples, seed)
     return {
-        name: {'mean': float(np.mean([row[name] for row in rows])), 'min': min(row[name] for row in rows),
-               'max': max(row[name] for row in rows), 'ci95': interval([s[name] for s in samples])}
+        name: {'mean': float(np.mean([row[name] for row in rows])),
+               'sd': float(np.std([row[name] for row in rows], ddof=1)) if len(rows) > 1 else 0.0,
+               'min': min(row[name] for row in rows), 'max': max(row[name] for row in rows),
+               'ci95': interval([s[name] for s in samples])}
         for name in rows[0]
     }
 
