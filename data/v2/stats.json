@@ -1,0 +1,87 @@
+{
+  "id_audit": {
+    "BIRTH_NUMBER invalid": 1338,
+    "BIRTH_NUMBER valid": 184,
+    "CARD invalid": 1799,
+    "CARD valid": 195,
+    "PERSONAL_TAX_ID invalid": 1657,
+    "PERSONAL_TAX_ID valid": 23
+  },
+  "suppliers": {
+    "rows with a valid IČO": 1182026,
+    "rows with an invalid IČO": 1248,
+    "distinct invalid IČO": 5,
+    "companies with a legal form": 2152,
+    "train companies": 1740,
+    "test companies": 412
+  },
+  "train": {
+    "documents": 11845,
+    "sources": {
+      "generated": 4000,
+      "openpii": 7845
+    },
+    "mentions": {
+      "PERSON": 12883,
+      "EMAIL": 6259,
+      "PHONE": 5379,
+      "ID_DOCUMENT": 4965,
+      "ADDRESS": 4528,
+      "COMPANY_ID": 3311,
+      "BANK_ACCOUNT": 2017,
+      "INVOICE": 2001,
+      "BIRTH_NUMBER": 1942,
+      "COMPANY_TAX_ID": 1727,
+      "PERSONAL_TAX_ID": 1683,
+      "CARD": 1682,
+      "VAR_SYMBOL": 1334,
+      "VOUCHER": 667
+    }
+  },
+  "dev": {
+    "documents": 674,
+    "sources": {
+      "openpii": 474,
+      "generated": 200
+    },
+    "mentions": {
+      "PERSON": 722,
+      "EMAIL": 370,
+      "PHONE": 313,
+      "ID_DOCUMENT": 284,
+      "ADDRESS": 248,
+      "COMPANY_ID": 171,
+      "BIRTH_NUMBER": 107,
+      "PERSONAL_TAX_ID": 101,
+      "INVOICE": 101,
+      "BANK_ACCOUNT": 99,
+      "COMPANY_TAX_ID": 98,
+      "CARD": 96,
+      "VAR_SYMBOL": 68,
+      "VOUCHER": 33
+    }
+  },
+  "test": {
+    "documents": 1503,
+    "sources": {
+      "openpii": 903,
+      "generated": 600
+    },
+    "mentions": {
+      "PERSON": 1838,
+      "ADDRESS": 804,
+      "BANK_ACCOUNT": 600,
+      "ID_DOCUMENT": 571,
+      "EMAIL": 561,
+      "PHONE": 548,
+      "COMPANY_ID": 497,
+      "INVOICE": 400,
+      "BIRTH_NUMBER": 372,
+      "COMPANY_TAX_ID": 364,
+      "PERSONAL_TAX_ID": 223,
+      "CARD": 216,
+      "VAR_SYMBOL": 200,
+      "VOUCHER": 112
+    }
+  }
+}

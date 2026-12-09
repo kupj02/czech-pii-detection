@@ -1,0 +1,22 @@
+# environments and caches
+.venv/
+.venv-*/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# downloaded sources, rebuilt from their public versions (NOTES.md A4 and Part B section 5 name them with checksums)
+data/raw/
+data/tiny/
+# copies of data/v1 left at the top of data/ by the first build
+data/*.jsonl
+data/stats.json
+
+# model outputs: large and kept as an archive; only the generated report is versioned
+runs/*
+!runs/final-report.md
+
+# working notes
+NOTES.md
+PLAN.md

@@ -1,0 +1,116 @@
+{
+  "id_audit": {
+    "BIRTH_NUMBER invalid": 1502,
+    "BIRTH_NUMBER valid": 203,
+    "CARD invalid": 1997,
+    "CARD valid": 209,
+    "PERSONAL_TAX_ID invalid": 1838,
+    "PERSONAL_TAX_ID valid": 29
+  },
+  "suppliers": {
+    "rows with a valid IČO": 1182026,
+    "rows with an invalid IČO": 1248,
+    "distinct invalid IČO": 5,
+    "companies with a legal form": 2152,
+    "train companies": 1740,
+    "test companies": 412
+  },
+  "openpii": {
+    "texts in the training file": 9222,
+    "unread texts in the test file": 37251
+  },
+  "train": {
+    "documents": 11845,
+    "sources": {
+      "openpii": 7845,
+      "generated:email_voucher": 667,
+      "generated:invoice_classic": 667,
+      "generated:email_billing": 667,
+      "generated:invoice_compact": 667,
+      "generated:web_form": 666,
+      "generated:course_registration": 666
+    },
+    "mentions": {
+      "PERSON": 12892,
+      "EMAIL": 6268,
+      "PHONE": 5386,
+      "ID_DOCUMENT": 4976,
+      "ADDRESS": 4161,
+      "COMPANY_ID": 3313,
+      "DATE_OF_BIRTH": 2373,
+      "BANK_ACCOUNT": 2021,
+      "INVOICE": 2001,
+      "BIRTH_NUMBER": 1942,
+      "COMPANY_TAX_ID": 1730,
+      "PERSONAL_TAX_ID": 1700,
+      "CARD": 1682,
+      "VAR_SYMBOL": 1334,
+      "VOUCHER": 667,
+      "LICENCE_PLATE": 427
+    }
+  },
+  "dev": {
+    "documents": 674,
+    "sources": {
+      "openpii": 474,
+      "generated:invoice_classic": 34,
+      "generated:invoice_compact": 34,
+      "generated:web_form": 33,
+      "generated:course_registration": 33,
+      "generated:email_billing": 33,
+      "generated:email_voucher": 33
+    },
+    "mentions": {
+      "PERSON": 721,
+      "EMAIL": 372,
+      "PHONE": 309,
+      "ID_DOCUMENT": 282,
+      "ADDRESS": 230,
+      "COMPANY_ID": 171,
+      "DATE_OF_BIRTH": 134,
+      "BIRTH_NUMBER": 107,
+      "INVOICE": 101,
+      "BANK_ACCOUNT": 99,
+      "PERSONAL_TAX_ID": 98,
+      "COMPANY_TAX_ID": 97,
+      "CARD": 96,
+      "VAR_SYMBOL": 68,
+      "VOUCHER": 33,
+      "LICENCE_PLATE": 20
+    }
+  },
+  "test": {
+    "documents": 1600,
+    "sources": {
+      "openpii": 1000,
+      "generated:contract": 120,
+      "generated:email_booking": 120,
+      "generated:email_refund": 120,
+      "generated:participants": 120,
+      "generated:invoice_bilingual": 120
+    },
+    "mentions": {
+      "PERSON": 2192,
+      "DATE_OF_BIRTH": 883,
+      "EMAIL": 866,
+      "PHONE": 799,
+      "ADDRESS": 668,
+      "ID_DOCUMENT": 573,
+      "INVOICE": 480,
+      "BANK_ACCOUNT": 480,
+      "COMPANY_ID": 422,
+      "BIRTH_NUMBER": 303,
+      "COMPANY_TAX_ID": 296,
+      "CARD": 212,
+      "PERSONAL_TAX_ID": 202,
+      "VAR_SYMBOL": 173,
+      "LICENCE_PLATE": 146,
+      "VOUCHER": 71
+    }
+  },
+  "checks": {
+    "test surnames also in training documents": 0,
+    "test surnames not kept for the test": 0,
+    "test texts also in train or dev": 0
+  }
+}

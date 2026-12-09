@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# One GPU job on MetaCentrum (PBS Pro). From the repository directory, after cluster/metacentrum_setup.sh:
+#   qsub -v ARGS="cluster/train_lora.py --model Qwen/Qwen3.5-2B --out runs/qwen2b-lora" cluster/metacentrum.pbs
+#PBS -N piicz
+#PBS -q gpu
+#PBS -l select=1:ncpus=8:ngpus=1:mem=48gb:gpu_mem=40gb:scratch_local=20gb
+#PBS -l walltime=08:00:00
+#PBS -j oe
+
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+# caches and temporary files go to the job's scratch, the default locations are small
+export TMPDIR="$SCRATCHDIR" XDG_CACHE_HOME="$SCRATCHDIR/cache" PYTHONPATH="$PWD" PYTHONUNBUFFERED=1
+export OMP_NUM_THREADS="${PBS_NCPUS:-8}"  # as many threads as the job has cores, not as the node has
+# MetaCentrum presets HF_HUB_CACHE to the node's scratch, so both variables point at the shared cache. Not offline:
+# on a GPU, Qwen3.5 fetches its linear-attention kernels (kernels-community/fla) from the Hub on first use.
+export HF_HOME="$PWD/../hf" HF_HUB_CACHE="$PWD/../hf/hub"
+lscpu | grep 'Model name' || true  # the CPU, for runs timed without a GPU
+# shellcheck disable=SC2086  # ARGS is a command line; PYTHON selects another environment (GLiNER has its own)
+${PYTHON:-.venv/bin/python} $ARGS
+clean_scratch
